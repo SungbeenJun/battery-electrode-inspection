@@ -1,2 +1,38 @@
-# battery-electrode-inspection
-Patch-level evaluation of MobileNetV3-Small and ResNet-18 for battery electrode coating defect inspection on CoatingVision samples.
+# 배터리 전극 코팅 결함 검사
+
+**검출률이 같으면 같은 결함을 놓칠까?** CoatingVision 전극 사진 18장을 영역별로 나눠 MobileNetV3-Small과 ResNet-18의 판정을 비교했다. 두 모델 모두 결함 영역 318개 중 284개를 검출했다. 각 모델이 놓친 34개 중 19개만 겹쳤고, 나머지 15개씩은 상대 모델이 검출했다.
+
+| 검사 방식 | 검출률 | 정확도 | 미검출 | 오검출 |
+| --- | ---: | ---: | ---: | ---: |
+| MobileNetV3-Small | 89.3% | 91.3% | 34 | 38 |
+| ResNet-18 | 89.3% | 93.0% | 34 | 24 |
+| MobileNet 후 선별 재검사 | 93.1% | 92.4% | 22 | 41 |
+
+ResNet은 같은 검출률에서 정상 영역을 결함으로 잘못 판정한 건수가 14건 적었다. 두 모델 모두 결함 표시가 16~63픽셀인 영역에서는 32개 중 17개만 검출했다. 256픽셀 이상인 영역에서는 각각 202개 중 197개와 192개를 검출했다.
+
+## 결과 살펴보기
+
+[report.html](report.html)을 내려받아 브라우저에서 열면 원본 사진에 정답과 모델별 판정을 겹쳐 볼 수 있다. Python 3.9 이상에서 외부 패키지 없이 아래 명령으로 저장된 예측 점수를 다시 평가할 수 있다.
+
+```bash
+python evaluate.py
+python -m unittest -v
+```
+
+- [영역별 점수와 판정](results/patches.csv)에서 row와 col은 왼쪽 위부터 0으로 시작한다. label은 정상 0, 결함 1, 제외 -1이다.
+- [평가 결과](results/metrics.json)에는 혼동행렬, 검출률, 정확도와 결함 표시 면적별 검출 건수가 있다.
+- 재현 범위는 보고서에 저장된 예측값의 평가다. 원본 학습 코드와 가중치는 포함하지 않는다.
+
+## 실험 설계와 한계
+
+1. 640×480 사진을 80×80 영역으로 나눴다. 결함 표시가 없는 영역 513개와 16픽셀 이상인 영역 318개를 평가했다. 1~15픽셀인 33개는 제외했다.
+2. 촬영 묶음 4개 중 하나씩 평가용으로 남겼다. ImageNet 사전학습 모델의 특징 추출부를 고정하고 나머지 묶음으로 이진 분류층을 학습했다. 점수가 0.5 이상이면 결함으로 판정했다.
+3. MobileNet 점수가 0.1 이상 0.5 미만인 85개 영역만 ResNet으로 재검사했다. MobileNet 단독 검사보다 결함 영역 12개를 더 검출했고 오검출은 3개 늘었다.
+
+추가 검출 12개 중 11개는 같은 촬영 묶음에서 나왔다. 하나의 균열이 여러 영역에 걸칠 수 있다. 재검사 기준은 탐색적으로 정했으며 별도 생산 환경에서 검증하지 않았다.
+
+## 데이터 출처
+
+Sampath et al., [A Defect Dataset for Electrode Coating Manufacturing](https://doi.org/10.1038/s41597-025-06419-1), [CoatingVision](https://doi.org/10.6084/m9.figshare.29260121.v1) · [사용한 공개 표본](https://github.com/PickleRith/BatteryVision/tree/15cceba8ed3096d6e2a0d44d96d98c8349892e56/data/samples)
+
+사진과 정답 마스크는 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)에 따라 사용했다. 보고서에는 사진을 변환해 포함하고 정답 마스크와 영역별 예측 결과를 겹쳐 표시했다.

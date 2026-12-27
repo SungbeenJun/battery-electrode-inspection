@@ -1,0 +1,52 @@
+{
+  "evaluated": 831,
+  "excluded": 33,
+  "reviewed": 85,
+  "shared_misses": 19,
+  "models": {
+    "mobile": {
+      "tp": 284,
+      "fn": 34,
+      "fp": 38,
+      "tn": 475,
+      "recall": 0.8930817610062893,
+      "accuracy": 0.9133574007220217
+    },
+    "resnet": {
+      "tp": 284,
+      "fn": 34,
+      "fp": 24,
+      "tn": 489,
+      "recall": 0.8930817610062893,
+      "accuracy": 0.9302045728038508
+    },
+    "cascade": {
+      "tp": 296,
+      "fn": 22,
+      "fp": 41,
+      "tn": 472,
+      "recall": 0.9308176100628931,
+      "accuracy": 0.924187725631769
+    }
+  },
+  "hits_by_area": {
+    "16-63": {
+      "total": 32,
+      "mobile": 17,
+      "resnet": 17,
+      "cascade": 22
+    },
+    "64-255": {
+      "total": 84,
+      "mobile": 70,
+      "resnet": 75,
+      "cascade": 76
+    },
+    "256-6400": {
+      "total": 202,
+      "mobile": 197,
+      "resnet": 192,
+      "cascade": 198
+    }
+  }
+}
